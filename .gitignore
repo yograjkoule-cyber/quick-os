@@ -1,0 +1,28 @@
+# Python & build outputs
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Personal notes, saved OS session, and test screenshots
+QuickOS_Data/
+tests/screenshots/
+assets/QuickOS.png
+
+# Secrets & environment variables (keep real keys out of Git!)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.*
+
+# OS metadata
+.DS_Store
+Thumbs.db
