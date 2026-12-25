@@ -214,7 +214,7 @@ def run_gui():
     shell.wm.close(paint_win)
 
     games_win = shell.open_app("games")
-    check(games_win.content.tabs.count() == 6, "Quick Games Arcade loads all 6 games")
+    check(games_win.content.tabs.count() == 11, "Quick Games Arcade loads all 10 games + Free PC Games hub")
     shell.wm.close(games_win)
 
     # session is remembered

@@ -40,9 +40,9 @@ Your notes and open windows are saved automatically. Double-click `QuickOS.exe` 
 - **Brave Browser:** real Brave Browser embedded directly inside a Quick OS window (with a private Quick OS profile + URL bar).
 - **Agent Talk:** embeds your biometric-locked encrypted Agent Talk app directly inside a Quick OS window (auto-finds it on your PC or in `QuickOS_Apps/`).
 - **Portable Agent:** embeds your portable Agent app (`AgentTalk_v2.1_Portable.exe` / `my assitant.exe` or any `.exe`/`.py` you choose) inside a Quick OS window.
-- **Quick Games Arcade:** 6 built-in playable games (**Snake, 2048, Space Dodger, Tic-Tac-Toe vs AI, Memory Match, Reaction Speed**).
-- **Terminal:** built-in green-on-dark command line (`help`, `sysinfo`, `ip`, `dns`, `ping`, `hash`, `b64enc`, `b64dec`, `ls`, plus standard Windows commands).
-- **NetSec Toolkit:** safe, educational cybersecurity & network diagnostic tools (Ping, DNS Lookup, HTTPS Security Header Auditor, SHA-256/SHA-512/MD5 Hasher, Base64, Password Generator & Strength Checker, and System Monitor).
+- **Quick Games Arcade:** 10 built-in playable games (**Snake, Tetris, Brick Breaker, 2048, Space Dodger, Flappy Neon, Pong vs AI, Tic-Tac-Toe, Memory Match, Reaction Speed**) plus a **Free PC Games** directory (Luanti/Minetest, SuperTuxKart, 0 A.D., OpenTTD, itch.io).
+- **Terminal:** built-in green-on-dark command line (`help`, `pwd`, `ls`, `cat`, `uname`, `whoami`, `sysinfo`, `ip`, `dns`, `ping`, `hash`, `b64enc`, `b64dec`, plus standard Windows commands).
+- **NetSec Toolkit:** safe, educational cybersecurity & network diagnostic tools (Ping, DNS Lookup, HTTPS Security Header Auditor, SHA-256/SHA-512/MD5 Hasher, Base64, Password Generator & Strength Checker, System Monitor, and a built-in **How to Use Manual**).
 - **Quick Paint:** draw with colors and brush sizes, and save PNG artwork directly to Documents.
 - **Settings & Wallpapers:** **25 static wallpapers + 6 animated Live Wallpapers** (*Matrix Rain, Starfield Warp, Aurora Waves, Cyber Grid, Floating Orbs, Neon Rain*) with live previews.
 

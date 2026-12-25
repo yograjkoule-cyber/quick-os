@@ -94,6 +94,7 @@ class NetSecApp(AppBase):
         tabs.addTab(self._build_network_tab(), "Network Diagnostics")
         tabs.addTab(self._build_crypto_tab(), "Crypto & Passwords")
         tabs.addTab(self._build_sysinfo_tab(), "System Monitor")
+        tabs.addTab(self._build_manual_tab(), "How to Use (Manual)")
         col.addWidget(tabs, 1)
 
     # ---- Tab 1: Network Diagnostics ----------------------------------------
@@ -296,6 +297,53 @@ class NetSecApp(AppBase):
         col.addWidget(refresh_btn, alignment=Qt.AlignmentFlag.AlignLeft)
         col.addWidget(self.sys_out, 1)
         self._refresh_sysinfo()
+        return w
+
+    # ---- Tab 4: Built-in How to Use Manual ---------------------------------
+    def _build_manual_tab(self):
+        w = QWidget(self)
+        col = QVBoxLayout(w)
+        col.setContentsMargins(12, 12, 12, 12)
+        guide = QPlainTextEdit(w)
+        guide.setReadOnly(True)
+        mono = QFont("Segoe UI")
+        mono.setPixelSize(13)
+        guide.setFont(mono)
+        guide.setPlainText(
+            "QUICK OS — NETSEC TOOLKIT & TERMINAL MANUAL\n"
+            "==================================================\n\n"
+            "1. NETWORK DIAGNOSTICS TAB\n"
+            "   • Ping: Type a website or IP (e.g. github.com or 1.1.1.1) and click Ping.\n"
+            "     Shows whether the server is online and how fast (in ms) it responds.\n"
+            "   • DNS Lookup: Translates a domain name into its IPv4/IPv6 addresses.\n"
+            "   • Security Headers: Audits a website's HTTPS defense headers:\n"
+            "       - Strict-Transport-Security (forces HTTPS)\n"
+            "       - Content-Security-Policy (blocks script injection)\n"
+            "       - X-Frame-Options (blocks clickjacking)\n"
+            "   • My Local IP: Shows your computer's hostname and local network IP.\n\n"
+            "2. CRYPTO & PASSWORDS TAB\n"
+            "   • Hash (SHA-256 / SHA-512 / MD5): Converts any text into a one-way digital\n"
+            "     fingerprint used to verify file integrity and protect stored passwords.\n"
+            "   • Base64 Encode / Decode: Converts text to/from safe ASCII text format.\n"
+            "   • Password Generator & Strength Meter: Generates an 18-character random\n"
+            "     password and checks how strong any typed password is.\n\n"
+            "3. TERMINAL LINUX PRACTICE COMMANDS\n"
+            "   Open the Terminal app and practice everyday Linux & diagnostic commands:\n"
+            "     help           Show all commands\n"
+            "     pwd            Print current working folder\n"
+            "     ls             List files and folders\n"
+            "     cat <file>     Display the text inside a file\n"
+            "     uname          Show OS & system architecture\n"
+            "     whoami         Show current user and computer name\n"
+            "     ip             Show local IP address\n"
+            "     dns <domain>   Look up DNS records\n"
+            "     hash <text>    Compute SHA-256 & MD5 hash\n"
+            "     clear          Clear the terminal screen\n\n"
+            "4. SAFE LEARNING RULE\n"
+            "   Only run security tests on your own devices or legal learning labs\n"
+            "   (such as TryHackMe or Hack The Box Academy)."
+        )
+        col.addWidget(guide, 1)
         return w
 
     def _refresh_sysinfo(self):

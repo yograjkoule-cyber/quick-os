@@ -124,6 +124,9 @@ class TerminalApp(AppBase):
                 "  help              Show this list\n"
                 "  clear / cls       Clear screen\n"
                 "  whoami            Show current user & host\n"
+                "  pwd               Print current folder path\n"
+                "  uname             Show OS & architecture info\n"
+                "  cat <file>        Read a text file in Documents\n"
                 "  sysinfo           Show OS, CPU & Python details\n"
                 "  ip                Show local IP address\n"
                 "  dns <domain>      Resolve domain to IP addresses\n"
@@ -142,6 +145,22 @@ class TerminalApp(AppBase):
             return
         if head == "whoami":
             self._write(f"{os.environ.get('USERNAME', 'user')}@{socket.gethostname()}")
+            return
+        if head == "pwd":
+            self._write(str(self.cwd))
+            return
+        if head == "uname":
+            self._write(f"QuickOS/{platform.system()} {platform.release()} {platform.machine()}")
+            return
+        if head == "cat":
+            if not arg:
+                self._write("Usage: cat filename.txt")
+                return
+            target = self.cwd / arg
+            if not target.is_file():
+                self._write(f"cat: {arg}: No such file")
+                return
+            self._write(target.read_text(encoding="utf-8", errors="replace")[:4000])
             return
         if head == "date":
             self._write(datetime.now().strftime("%A, %d %B %Y  %I:%M:%S %p"))

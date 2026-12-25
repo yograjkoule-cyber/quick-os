@@ -548,12 +548,493 @@ class ReactionGame(QWidget):
         self._style("#16A34A", "CLICK NOW!")
 
 
+# ---- 7. Tetris -------------------------------------------------------------
+class TetrisGame(QWidget):
+    COLS, ROWS = 10, 18
+    SHAPES = [
+        ([(0, 0), (1, 0), (2, 0), (3, 0)], "#06B6D4"),
+        ([(0, 0), (1, 0), (0, 1), (1, 1)], "#FACC15"),
+        ([(1, 0), (0, 1), (1, 1), (2, 1)], "#A855F7"),
+        ([(0, 0), (0, 1), (1, 1), (2, 1)], "#3B82F6"),
+        ([(2, 0), (0, 1), (1, 1), (2, 1)], "#F97316"),
+        ([(1, 0), (2, 0), (0, 1), (1, 1)], "#22C55E"),
+        ([(0, 0), (1, 0), (1, 1), (2, 1)], "#EF4444"),
+    ]
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self._timer = QTimer(self)
+        self._timer.setInterval(420)
+        self._timer.timeout.connect(self._tick)
+        self.best = 0
+        self.reset(start=False)
+
+    def reset(self, start=True):
+        self.grid = [[None] * self.COLS for _ in range(self.ROWS)]
+        self.score = 0
+        self.alive = True
+        self.running = start
+        self._spawn()
+        if start:
+            self._timer.start()
+            self.setFocus()
+        else:
+            self._timer.stop()
+        self.update()
+
+    def _spawn(self):
+        cells, color = random.choice(self.SHAPES)
+        self.piece = [list(c) for c in cells]
+        self.color = color
+        self.px, self.py = 3, 0
+        if not self._valid(self.piece, self.px, self.py):
+            self.alive = False
+            self.running = False
+            self._timer.stop()
+
+    def _valid(self, cells, ox, oy):
+        for cx, cy in cells:
+            x, y = ox + cx, oy + cy
+            if x < 0 or x >= self.COLS or y >= self.ROWS:
+                return False
+            if y >= 0 and self.grid[y][x] is not None:
+                return False
+        return True
+
+    def _lock(self):
+        for cx, cy in self.piece:
+            x, y = self.px + cx, self.py + cy
+            if 0 <= y < self.ROWS and 0 <= x < self.COLS:
+                self.grid[y][x] = self.color
+        kept = [row for row in self.grid if any(c is None for c in row)]
+        cleared = self.ROWS - len(kept)
+        if cleared:
+            self.score += cleared * 100
+            self.best = max(self.best, self.score)
+            self.grid = [[None] * self.COLS for _ in range(cleared)] + kept
+        self._spawn()
+
+    def _tick(self):
+        if not self.alive:
+            return
+        if self._valid(self.piece, self.px, self.py + 1):
+            self.py += 1
+        else:
+            self._lock()
+        self.update()
+
+    def keyPressEvent(self, event):
+        k = event.key()
+        if k == Qt.Key.Key_Space:
+            if not self.running:
+                self.reset(start=True)
+                return
+            while self._valid(self.piece, self.px, self.py + 1):
+                self.py += 1
+            self._lock()
+            self.update()
+            return
+        if not self.running or not self.alive:
+            super().keyPressEvent(event)
+            return
+        if k in (Qt.Key.Key_Left, Qt.Key.Key_A) and self._valid(self.piece, self.px - 1, self.py):
+            self.px -= 1
+        elif k in (Qt.Key.Key_Right, Qt.Key.Key_D) and self._valid(self.piece, self.px + 1, self.py):
+            self.px += 1
+        elif k in (Qt.Key.Key_Down, Qt.Key.Key_S):
+            self._tick()
+            return
+        elif k in (Qt.Key.Key_Up, Qt.Key.Key_W):
+            rot = [[-cy, cx] for cx, cy in self.piece]
+            mx, my = min(c[0] for c in rot), min(c[1] for c in rot)
+            rot = [[cx - mx, cy - my] for cx, cy in rot]
+            if self._valid(rot, self.px, self.py):
+                self.piece = rot
+        self.update()
+
+    def mousePressEvent(self, event):
+        self.setFocus()
+        if not self.running:
+            self.reset(start=True)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.fillRect(self.rect(), QColor("#090D16"))
+        w, h = self.width(), self.height()
+        p.setPen(QColor("#E6E9F2"))
+        f = QFont("Segoe UI")
+        f.setPixelSize(13)
+        f.setBold(True)
+        p.setFont(f)
+        p.drawText(10, 22, f"Score: {self.score}   Best: {self.best}   (Arrows/WASD, Up=Rotate, Space=Drop)")
+        cell = min((w - 40) / self.COLS, (h - 44) / self.ROWS)
+        ox = (w - cell * self.COLS) / 2
+        oy = 34
+        p.fillRect(QRectF(ox, oy, cell * self.COLS, cell * self.ROWS), QColor("#111827"))
+        for r in range(self.ROWS):
+            for c in range(self.COLS):
+                if self.grid[r][c]:
+                    p.fillRect(QRectF(ox + c * cell + 1, oy + r * cell + 1, cell - 2, cell - 2), QColor(self.grid[r][c]))
+        if self.alive:
+            for cx, cy in self.piece:
+                p.fillRect(QRectF(ox + (self.px + cx) * cell + 1, oy + (self.py + cy) * cell + 1, cell - 2, cell - 2), QColor(self.color))
+        if not self.alive:
+            p.fillRect(self.rect(), QColor(0, 0, 0, 160))
+            p.setPen(QColor("#F87171"))
+            f.setPixelSize(26)
+            p.setFont(f)
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, f"GAME OVER\nScore: {self.score}\nPress Space to restart")
+        elif not self.running:
+            p.setPen(QColor("#38BDF8"))
+            f.setPixelSize(18)
+            p.setFont(f)
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Click here & press Space to start Tetris!")
+
+
+# ---- 8. Brick Breaker ------------------------------------------------------
+class BrickBreakerGame(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self._timer = QTimer(self)
+        self._timer.setInterval(20)
+        self._timer.timeout.connect(self._tick)
+        self._keys = set()
+        self.reset(start=False)
+
+    def reset(self, start=True):
+        self.paddle_x = 0.5
+        self.bx, self.by = 0.5, 0.72
+        self.vx, self.vy = 0.009, -0.011
+        self.score = 0
+        self.alive = True
+        self.won = False
+        self.running = start
+        colors = ("#EF4444", "#F97316", "#FACC15", "#22C55E", "#38BDF8")
+        self.bricks = [(c, r, colors[r]) for r in range(5) for c in range(8)]
+        if start:
+            self._timer.start()
+            self.setFocus()
+        else:
+            self._timer.stop()
+        self.update()
+
+    def _tick(self):
+        if not self.alive or self.won:
+            return
+        if Qt.Key.Key_Left in self._keys or Qt.Key.Key_A in self._keys:
+            self.paddle_x = max(0.10, self.paddle_x - 0.022)
+        if Qt.Key.Key_Right in self._keys or Qt.Key.Key_D in self._keys:
+            self.paddle_x = min(0.90, self.paddle_x + 0.022)
+        self.bx += self.vx
+        self.by += self.vy
+        if self.bx <= 0.02 or self.bx >= 0.98:
+            self.vx = -self.vx
+        if self.by <= 0.08:
+            self.vy = abs(self.vy)
+        if 0.88 <= self.by <= 0.93 and abs(self.bx - self.paddle_x) <= 0.11:
+            self.vy = -abs(self.vy)
+            self.vx += (self.bx - self.paddle_x) * 0.04
+            self.vx = max(-0.018, min(0.018, self.vx))
+        if self.by > 1.02:
+            self.alive = False
+            self.running = False
+            self._timer.stop()
+        kept = []
+        hit = False
+        for c, r, col in self.bricks:
+            rx = 0.05 + c * 0.112
+            ry = 0.13 + r * 0.065
+            if not hit and rx <= self.bx <= rx + 0.10 and ry <= self.by <= ry + 0.05:
+                hit = True
+                self.vy = -self.vy
+                self.score += 20
+            else:
+                kept.append((c, r, col))
+        self.bricks = kept
+        if not self.bricks:
+            self.won = True
+            self.running = False
+            self._timer.stop()
+        self.update()
+
+    def keyPressEvent(self, event):
+        self._keys.add(event.key())
+        if event.key() == Qt.Key.Key_Space:
+            self.reset(start=True)
+
+    def keyReleaseEvent(self, event):
+        self._keys.discard(event.key())
+
+    def mousePressEvent(self, event):
+        self.setFocus()
+        if not self.running:
+            self.reset(start=True)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        p.fillRect(self.rect(), QColor("#090D16"))
+        p.setPen(QColor("#E6E9F2"))
+        f = QFont("Segoe UI")
+        f.setPixelSize(13)
+        f.setBold(True)
+        p.setFont(f)
+        p.drawText(10, 22, f"Score: {self.score}   (Left/Right or A/D, Space to restart)")
+        p.setPen(Qt.PenStyle.NoPen)
+        for c, r, col in self.bricks:
+            p.setBrush(QColor(col))
+            p.drawRoundedRect(QRectF((0.05 + c * 0.112) * w, (0.13 + r * 0.065) * h, 0.10 * w, 0.05 * h), 5, 5)
+        p.setBrush(QColor("#38BDF8"))
+        p.drawRoundedRect(QRectF((self.paddle_x - 0.10) * w, 0.90 * h, 0.20 * w, 12), 6, 6)
+        p.setBrush(QColor("white"))
+        p.drawEllipse(QRectF(self.bx * w - 7, self.by * h - 7, 14, 14))
+        if not self.alive or self.won:
+            p.fillRect(self.rect(), QColor(0, 0, 0, 160))
+            p.setPen(QColor("#4ADE80" if self.won else "#F87171"))
+            f.setPixelSize(26)
+            p.setFont(f)
+            msg = "YOU WIN! 🎉" if self.won else "GAME OVER"
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, f"{msg}\nScore: {self.score}\nPress Space to play again")
+        elif not self.running:
+            p.setPen(QColor("#38BDF8"))
+            f.setPixelSize(18)
+            p.setFont(f)
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Click here & press Space to start Brick Breaker!")
+
+
+# ---- 9. Pong vs AI ---------------------------------------------------------
+class PongGame(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self._timer = QTimer(self)
+        self._timer.setInterval(20)
+        self._timer.timeout.connect(self._tick)
+        self._keys = set()
+        self.reset(start=False)
+
+    def reset(self, start=True):
+        self.py, self.ai_y = 0.5, 0.5
+        self.bx, self.by = 0.5, 0.5
+        self.vx, self.vy = 0.012, 0.008
+        self.p_score, self.ai_score = 0, 0
+        self.running = start
+        if start:
+            self._timer.start()
+            self.setFocus()
+        else:
+            self._timer.stop()
+        self.update()
+
+    def _tick(self):
+        if Qt.Key.Key_Up in self._keys or Qt.Key.Key_W in self._keys:
+            self.py = max(0.14, self.py - 0.025)
+        if Qt.Key.Key_Down in self._keys or Qt.Key.Key_S in self._keys:
+            self.py = min(0.88, self.py + 0.025)
+        if self.ai_y < self.by - 0.02:
+            self.ai_y = min(0.88, self.ai_y + 0.014)
+        elif self.ai_y > self.by + 0.02:
+            self.ai_y = max(0.14, self.ai_y - 0.014)
+        self.bx += self.vx
+        self.by += self.vy
+        if self.by <= 0.08 or self.by >= 0.96:
+            self.vy = -self.vy
+        if self.bx <= 0.06 and abs(self.by - self.py) <= 0.12:
+            self.vx = abs(self.vx) * 1.03
+        if self.bx >= 0.94 and abs(self.by - self.ai_y) <= 0.12:
+            self.vx = -abs(self.vx) * 1.03
+        if self.bx < 0:
+            self.ai_score += 1
+            self.bx, self.by, self.vx = 0.5, 0.5, 0.012
+        elif self.bx > 1:
+            self.p_score += 1
+            self.bx, self.by, self.vx = 0.5, 0.5, -0.012
+        self.update()
+
+    def keyPressEvent(self, event):
+        self._keys.add(event.key())
+        if event.key() == Qt.Key.Key_Space:
+            self.reset(start=True)
+
+    def keyReleaseEvent(self, event):
+        self._keys.discard(event.key())
+
+    def mousePressEvent(self, event):
+        self.setFocus()
+        if not self.running:
+            self.reset(start=True)
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        p.fillRect(self.rect(), QColor("#090D16"))
+        p.setPen(QColor("#E6E9F2"))
+        f = QFont("Segoe UI")
+        f.setPixelSize(14)
+        f.setBold(True)
+        p.setFont(f)
+        p.drawText(10, 22, f"You: {self.p_score}    AI: {self.ai_score}    (Up/Down or W/S, Space to restart)")
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#38BDF8"))
+        p.drawRoundedRect(QRectF(0.03 * w, (self.py - 0.10) * h, 12, 0.20 * h), 5, 5)
+        p.setBrush(QColor("#FB7185"))
+        p.drawRoundedRect(QRectF(0.95 * w, (self.ai_y - 0.10) * h, 12, 0.20 * h), 5, 5)
+        p.setBrush(QColor("white"))
+        p.drawEllipse(QRectF(self.bx * w - 8, self.by * h - 8, 16, 16))
+        if not self.running:
+            p.setPen(QColor("#38BDF8"))
+            f.setPixelSize(18)
+            p.setFont(f)
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Click here & press Space to start Pong!")
+
+
+# ---- 10. Flappy Neon -------------------------------------------------------
+class FlappyNeonGame(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self._timer = QTimer(self)
+        self._timer.setInterval(25)
+        self._timer.timeout.connect(self._tick)
+        self.best = 0
+        self.reset(start=False)
+
+    def reset(self, start=True):
+        self.by = 0.5
+        self.vy = 0.0
+        self.pipes = [[0.9, random.uniform(0.28, 0.70), False]]
+        self.score = 0
+        self.alive = True
+        self.running = start
+        if start:
+            self._timer.start()
+            self.setFocus()
+        else:
+            self._timer.stop()
+        self.update()
+
+    def _flap(self):
+        if not self.running or not self.alive:
+            self.reset(start=True)
+        self.vy = -0.020
+
+    def _tick(self):
+        if not self.alive:
+            return
+        self.vy += 0.0014
+        self.by += self.vy
+        if self.by < 0.05 or self.by > 0.96:
+            self.alive = False
+            self.running = False
+            self._timer.stop()
+        for pipe in self.pipes:
+            pipe[0] -= 0.009
+            if not pipe[2] and pipe[0] < 0.24:
+                pipe[2] = True
+                self.score += 1
+                self.best = max(self.best, self.score)
+            if abs(pipe[0] - 0.24) < 0.045 and abs(self.by - pipe[1]) > 0.13:
+                self.alive = False
+                self.running = False
+                self._timer.stop()
+        if self.pipes[-1][0] < 0.62:
+            self.pipes.append([1.05, random.uniform(0.28, 0.70), False])
+        self.pipes = [p for p in self.pipes if p[0] > -0.1]
+        self.update()
+
+    def keyPressEvent(self, event):
+        if event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Up, Qt.Key.Key_W):
+            self._flap()
+
+    def mousePressEvent(self, event):
+        self.setFocus()
+        self._flap()
+
+    def paintEvent(self, event):
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        w, h = self.width(), self.height()
+        p.fillRect(self.rect(), QColor("#070B18"))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#22C55E"))
+        for px, gap_y, _ in self.pipes:
+            top_h = max(0.0, (gap_y - 0.14) * h)
+            bot_y = (gap_y + 0.14) * h
+            p.drawRoundedRect(QRectF(px * w - 22, 0, 44, top_h), 6, 6)
+            p.drawRoundedRect(QRectF(px * w - 22, bot_y, 44, h - bot_y), 6, 6)
+        p.setBrush(QColor("#FACC15"))
+        p.drawEllipse(QRectF(0.24 * w - 13, self.by * h - 13, 26, 26))
+        p.setPen(QColor("#E6E9F2"))
+        f = QFont("Segoe UI")
+        f.setPixelSize(14)
+        f.setBold(True)
+        p.setFont(f)
+        p.drawText(10, 22, f"Score: {self.score}   Best: {self.best}   (Click or Space to fly)")
+        if not self.alive:
+            p.fillRect(self.rect(), QColor(0, 0, 0, 160))
+            p.setPen(QColor("#F87171"))
+            f.setPixelSize(26)
+            p.setFont(f)
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, f"CRASHED!\nScore: {self.score}\nClick or press Space to fly again")
+        elif not self.running:
+            p.setPen(QColor("#38BDF8"))
+            f.setPixelSize(18)
+            p.setFont(f)
+            p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Click or press Space to launch Flappy Neon!")
+
+
+# ---- Free & Legal Open-Source PC Games Directory ---------------------------
+class FreeGamesTab(QWidget):
+    CATALOG = [
+        ("Luanti (Minetest)", "100% Free & Open-Source 3D block-building sandbox game (like Minecraft).", "https://www.luanti.org/downloads/"),
+        ("SuperTuxKart", "Free open-source 3D kart racing game with tracks & multiplayer.", "https://supertuxkart.net/Download"),
+        ("0 A.D.", "Free open-source 3D ancient warfare real-time strategy game.", "https://play0ad.com/download/"),
+        ("OpenTTD", "Free open-source transport & city tycoon simulation game.", "https://www.openttd.org/downloads/openttd-releases/latest"),
+        ("itch.io Free Games", "Thousands of free indie PC games you can legally download or play.", "https://itch.io/games/free"),
+    ]
+
+    def __init__(self, shell, parent=None):
+        super().__init__(parent)
+        self.shell = shell
+        col = QVBoxLayout(self)
+        col.setContentsMargins(16, 14, 16, 14)
+        col.setSpacing(10)
+        hdr = QLabel("100% Free & Legal Open-Source PC Games", self)
+        hdr.setStyleSheet("font-size: 18px; font-weight: 700; color: #F0F3FA;")
+        col.addWidget(hdr)
+        sub = QLabel("Click any game below to open its official free download page inside Brave Browser:", self)
+        sub.setStyleSheet("color: #AAB2C4; font-size: 13px;")
+        col.addWidget(sub)
+        for name, desc, url in self.CATALOG:
+            row = QHBoxLayout()
+            lbl = QLabel(f"<b>{name}</b><br><span style='color:#AAB2C4; font-size:12px'>{desc}</span>", self)
+            lbl.setWordWrap(True)
+            btn = QPushButton("Open Official Page", self)
+            btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            btn.setStyleSheet("QPushButton { background: #3B6FE0; border-color: #4C8DFF; }")
+            btn.clicked.connect(lambda _=False, u=url: self._open(u))
+            row.addWidget(lbl, 1)
+            row.addWidget(btn)
+            col.addLayout(row)
+        col.addStretch(1)
+
+    def _open(self, url: str):
+        win = self.shell.open_app("brave")
+        if win is not None and hasattr(win.content, "url_input"):
+            win.content.url_input.setText(url)
+            win.content._open_url()
+
+
 # ---- Arcade Window ---------------------------------------------------------
 class GamesApp(AppBase):
     APP_ID = "games"
     TITLE = "Quick Games"
     ICON = "games"
-    SIZE = (780, 560)
+    SIZE = (860, 580)
 
     def __init__(self, shell, state=None):
         super().__init__(shell, state)
@@ -562,21 +1043,31 @@ class GamesApp(AppBase):
         self.tabs = QTabWidget(self)
         self.tabs.setStyleSheet("""
             QTabWidget::pane { border: 1px solid #2A3047; border-radius: 8px; background: #141826; }
-            QTabBar::tab { background: #1F2538; color: #AAB2C4; padding: 8px 14px;
-                           border-top-left-radius: 8px; border-top-right-radius: 8px; margin-right: 3px; }
+            QTabBar::tab { background: #1F2538; color: #AAB2C4; padding: 7px 11px;
+                           border-top-left-radius: 8px; border-top-right-radius: 8px; margin-right: 2px; font-size: 12px; }
             QTabBar::tab:selected { background: #3B6FE0; color: white; font-weight: 700; }
         """)
         self.snake = SnakeGame(self)
         self.g2048 = Game2048(self)
         self.dodger = SpaceDodgerGame(self)
+        self.tetris = TetrisGame(self)
+        self.breaker = BrickBreakerGame(self)
+        self.pong = PongGame(self)
+        self.flappy = FlappyNeonGame(self)
         self.ttt = TicTacToeGame(self)
         self.memory = MemoryMatchGame(self)
         self.reaction = ReactionGame(self)
+        self.free_hub = FreeGamesTab(shell, self)
 
         self.tabs.addTab(self.snake, "🐍 Snake")
+        self.tabs.addTab(self.tetris, "🧱 Tetris")
+        self.tabs.addTab(self.breaker, "🏓 Breaker")
         self.tabs.addTab(self.g2048, "🔢 2048")
-        self.tabs.addTab(self.dodger, "🚀 Space Dodger")
-        self.tabs.addTab(self.ttt, "❌⭕ Tic-Tac-Toe")
+        self.tabs.addTab(self.dodger, "🚀 Dodger")
+        self.tabs.addTab(self.flappy, "⚡ Flappy")
+        self.tabs.addTab(self.pong, "🎾 Pong")
+        self.tabs.addTab(self.ttt, "❌⭕ TTT")
         self.tabs.addTab(self.memory, "🃏 Memory")
-        self.tabs.addTab(self.reaction, "⚡ Reaction")
+        self.tabs.addTab(self.reaction, "⏱️ Speed")
+        self.tabs.addTab(self.free_hub, "🌐 Free PC Games")
         col.addWidget(self.tabs, 1)
