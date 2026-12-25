@@ -37,12 +37,14 @@ Your notes and open windows are saved automatically. Double-click `QuickOS.exe` 
 - **Notepad:** write notes. Use `Ctrl+S` to save and `Ctrl+N` for a new note. Named notes **auto-save** while you type. If you close an unnamed note, it's saved automatically as `Note <date>.txt`, so nothing gets lost.
 - **Calculator:** click the buttons or type on your keyboard (`0-9`, `+ - * /`, `Enter`, `Backspace`, `Esc` to clear).
 - **File Manager:** browse your Quick OS files. Double-click to open. Create folders and notes, and rename or delete them (right-click works too; `F2` renames, `Delete` deletes).
-- **Brave Browser:** auto-finds Brave on Windows (or in `QuickOS_Apps/`), with a quick URL bar to jump straight to any website.
-- **Agent Talk:** launches your biometric-locked encrypted Agent Talk app. Auto-finds it on your PC or inside `QuickOS_Apps/` next to `QuickOS.exe`, or click **Locate `.exe`...** to pick its file once.
-- **Portable Agent:** launches your portable Agent app (`AgentTalk_v2.1_Portable.exe` / `my assitant.exe` or any `.exe`/`.py` you choose via **Locate `.exe`...**).
+- **Brave Browser:** real Brave Browser embedded directly inside a Quick OS window (with a private Quick OS profile + URL bar).
+- **Agent Talk:** embeds your biometric-locked encrypted Agent Talk app directly inside a Quick OS window (auto-finds it on your PC or in `QuickOS_Apps/`).
+- **Portable Agent:** embeds your portable Agent app (`AgentTalk_v2.1_Portable.exe` / `my assitant.exe` or any `.exe`/`.py` you choose) inside a Quick OS window.
+- **Quick Games Arcade:** 6 built-in playable games (**Snake, 2048, Space Dodger, Tic-Tac-Toe vs AI, Memory Match, Reaction Speed**).
 - **Terminal:** built-in green-on-dark command line (`help`, `sysinfo`, `ip`, `dns`, `ping`, `hash`, `b64enc`, `b64dec`, `ls`, plus standard Windows commands).
 - **NetSec Toolkit:** safe, educational cybersecurity & network diagnostic tools (Ping, DNS Lookup, HTTPS Security Header Auditor, SHA-256/SHA-512/MD5 Hasher, Base64, Password Generator & Strength Checker, and System Monitor).
-- **Settings:** switch between 4 built-in wallpaper themes (*Midnight Nebula*, *Cyber Matrix*, *Ocean Aurora*, *Sunset Ember*) and view keyboard shortcuts & portable paths.
+- **Quick Paint:** draw with colors and brush sizes, and save PNG artwork directly to Documents.
+- **Settings & Wallpapers:** **25 static wallpapers + 6 animated Live Wallpapers** (*Matrix Rain, Starfield Warp, Aurora Waves, Cyber Grid, Floating Orbs, Neon Rain*) with live previews.
 
 ### Where are my files?
 

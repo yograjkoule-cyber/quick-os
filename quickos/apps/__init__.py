@@ -3,8 +3,10 @@
 from .calculator import Calculator
 from .external import AgentTalkApp, BraveApp, PortableAgentApp
 from .files import FileManager
+from .games import GamesApp
 from .netsec import NetSecApp
 from .notepad import Notepad
+from .paint import PaintApp
 from .settings import SettingsApp
 from .terminal import TerminalApp
 
@@ -18,8 +20,10 @@ APPS = {
         BraveApp,
         AgentTalkApp,
         PortableAgentApp,
+        GamesApp,
         TerminalApp,
         NetSecApp,
+        PaintApp,
         SettingsApp,
     )
 }

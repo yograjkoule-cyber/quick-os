@@ -201,6 +201,33 @@ def _paint_settings(p, s):
         )
 
 
+def _paint_paint(p, s):
+    _tile(p, s, "#F472B6", "#9333EA")
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QColor("white"))
+    p.drawEllipse(QPointF(s * 0.50, s * 0.52), s * 0.27, s * 0.24)
+    p.setBrush(QColor("#F472B6"))
+    p.drawEllipse(QPointF(s * 0.61, s * 0.60), s * 0.065, s * 0.065)
+    for (fx, fy, hex_c) in ((0.38, 0.46, "#38BDF8"), (0.48, 0.38, "#FACC15"),
+                            (0.60, 0.44, "#22C55E"), (0.42, 0.60, "#FB7185")):
+        p.setBrush(QColor(hex_c))
+        p.drawEllipse(QPointF(s * fx, s * fy), s * 0.045, s * 0.045)
+
+
+def _paint_games(p, s):
+    _tile(p, s, "#8B5CF6", "#3B82F6")
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QColor("white"))
+    p.drawRoundedRect(QRectF(s * 0.18, s * 0.34, s * 0.64, s * 0.34), s * 0.16, s * 0.16)
+    p.setBrush(QColor("#3B82F6"))
+    p.drawRoundedRect(QRectF(s * 0.27, s * 0.47, s * 0.16, s * 0.06), s * 0.02, s * 0.02)
+    p.drawRoundedRect(QRectF(s * 0.32, s * 0.42, s * 0.06, s * 0.16), s * 0.02, s * 0.02)
+    p.setBrush(QColor("#EC4899"))
+    p.drawEllipse(QPointF(s * 0.66, s * 0.46), s * 0.045, s * 0.045)
+    p.setBrush(QColor("#10B981"))
+    p.drawEllipse(QPointF(s * 0.58, s * 0.54), s * 0.045, s * 0.045)
+
+
 _PAINTERS = {
     "quick": _paint_quick,
     "notepad": _paint_notepad,
@@ -215,6 +242,8 @@ _PAINTERS = {
     "terminal": _paint_terminal,
     "netsec": _paint_netsec,
     "settings": _paint_settings,
+    "paint": _paint_paint,
+    "games": _paint_games,
 }
 
 _cache = {}

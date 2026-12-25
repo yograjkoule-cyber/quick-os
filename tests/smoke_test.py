@@ -200,9 +200,22 @@ def run_gui():
     shell.wm.close(ns_win)
 
     set_win = shell.open_app("settings")
-    set_win.content.apply_theme("Cyber Matrix")
-    check(shell.desktop._theme_name == "Cyber Matrix", "Settings switches wallpaper theme")
+    set_win.content.apply_theme("Live: Matrix Rain")
+    check(shell.desktop._theme_name == "Live: Matrix Rain" and shell.desktop._live_timer.isActive(),
+          "Settings switches to animated Live Wallpaper (Matrix Rain)")
+    set_win.content.apply_theme("Neon Tokyo")
+    check(shell.desktop._theme_name == "Neon Tokyo" and not shell.desktop._live_timer.isActive(),
+          "Settings switches to static wallpaper (25 static + 6 live available)")
     shell.wm.close(set_win)
+
+    paint_win = shell.open_app("paint")
+    paint_win.content.save_image()
+    check(len(list((DATA / "Documents").glob("Drawing_*.png"))) == 1, "Quick Paint saves PNG")
+    shell.wm.close(paint_win)
+
+    games_win = shell.open_app("games")
+    check(games_win.content.tabs.count() == 6, "Quick Games Arcade loads all 6 games")
+    shell.wm.close(games_win)
 
     # session is remembered
     shell.save_state()

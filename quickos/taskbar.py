@@ -3,7 +3,7 @@
 from PyQt6.QtCore import QDateTime, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QIcon, QPainter
 from PyQt6.QtWidgets import (QFrame, QGraphicsDropShadowEffect, QHBoxLayout, QLabel,
-                             QPushButton, QToolButton, QVBoxLayout, QWidget)
+                             QLineEdit, QPushButton, QScrollArea, QToolButton, QVBoxLayout, QWidget)
 
 from . import theme
 from .icons import icon_pixmap
@@ -114,10 +114,29 @@ class StartMenu(QFrame):
                                        " letter-spacing:1px; padding-left:4px;")
         col.addWidget(self._apps_label)
 
-        self._apps = QVBoxLayout()
+        self.search = QLineEdit(self)
+        self.search.setPlaceholderText("Search apps...")
+        self.search.setStyleSheet(
+            "QLineEdit { background: #11141F; color: #F0F3FA; border: 1px solid #353C58;"
+            " border-radius: 8px; padding: 6px 10px; font-size: 13px; margin-bottom: 4px; }"
+            "QLineEdit:focus { border-color: #4C8DFF; }"
+        )
+        self.search.textChanged.connect(self._filter_apps)
+        col.addWidget(self.search)
+
+        self._app_buttons = []
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setMaximumHeight(340)
+        scroll.setStyleSheet("QScrollArea { border: none; background: transparent; }")
+        apps_holder = QWidget(scroll)
+        apps_holder.setStyleSheet("background: transparent;")
+        self._apps = QVBoxLayout(apps_holder)
+        self._apps.setContentsMargins(0, 0, 0, 0)
         self._apps.setSpacing(2)
-        col.addLayout(self._apps)
-        self._placeholder = QLabel("More apps are on the way!", self)
+        scroll.setWidget(apps_holder)
+        col.addWidget(scroll)
+        self._placeholder = QLabel("More apps are on the way!", apps_holder)
         self._placeholder.setStyleSheet("color:#AAB2C4; font-size:13px; padding:8px 4px;")
         self._apps.addWidget(self._placeholder)
 
@@ -145,7 +164,13 @@ class StartMenu(QFrame):
         btn = self._make_item(kind, label)
         btn.clicked.connect(lambda: (self.hide(), callback()))
         self._apps.addWidget(btn)
+        self._app_buttons.append((label.lower(), btn))
         self.adjustSize()
+
+    def _filter_apps(self, text: str):
+        q = text.strip().lower()
+        for label, btn in self._app_buttons:
+            btn.setVisible(q in label)
 
     def _on_exit(self):
         self.hide()
