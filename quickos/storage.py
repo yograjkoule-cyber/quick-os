@@ -49,6 +49,17 @@ def documents_dir() -> Path:
     return folder
 
 
+def apps_dir() -> Path:
+    """Portable external apps folder right next to QuickOS.exe (or main.py)."""
+    folder = app_dir() / "QuickOS_Apps"
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        folder = data_dir() / "Apps"
+        folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
 def to_rel(path: Path) -> str:
     """Store paths relative to the data folder, so they still work if the
     pendrive gets a different drive letter on another PC."""

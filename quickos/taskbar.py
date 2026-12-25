@@ -66,7 +66,7 @@ class Taskbar(QWidget):
         self.exit_button = QToolButton(self)
         self.exit_button.setIcon(QIcon(icon_pixmap("exit", 26)))
         self.exit_button.setIconSize(QSize(26, 26))
-        self.exit_button.setToolTip("Return to Windows (F12)")
+        self.exit_button.setToolTip("Return to Windows (Ctrl+Shift+Q)")
         self.exit_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.exit_button.clicked.connect(self.exit_clicked)
         row.addWidget(self.exit_button)
@@ -128,7 +128,7 @@ class StartMenu(QFrame):
         col.addWidget(line)
 
         exit_btn = self._make_item("exit", "Return to Windows")
-        exit_btn.setToolTip("Close Quick OS (F12)")
+        exit_btn.setToolTip("Close Quick OS (Ctrl+Shift+Q)")
         exit_btn.clicked.connect(self._on_exit)
         col.addWidget(exit_btn)
         self.adjustSize()

@@ -1,8 +1,25 @@
 """The built-in Quick OS apps."""
 
 from .calculator import Calculator
+from .external import AgentTalkApp, BraveApp, PortableAgentApp
 from .files import FileManager
+from .netsec import NetSecApp
 from .notepad import Notepad
+from .settings import SettingsApp
+from .terminal import TerminalApp
 
 # app id -> app class (in the order they appear on the desktop and menu)
-APPS = {cls.APP_ID: cls for cls in (Notepad, Calculator, FileManager)}
+APPS = {
+    cls.APP_ID: cls
+    for cls in (
+        Notepad,
+        Calculator,
+        FileManager,
+        BraveApp,
+        AgentTalkApp,
+        PortableAgentApp,
+        TerminalApp,
+        NetSecApp,
+        SettingsApp,
+    )
+}

@@ -41,6 +41,8 @@ class QuickShell(QWidget):
         self.settings = storage.load_settings()
 
         self.desktop = Desktop(self)
+        if self.settings.get("wallpaper"):
+            self.desktop.set_wallpaper_theme(self.settings["wallpaper"])
         self.wm = self.desktop.wm
         self.desktop.taskbar.exit_clicked.connect(self.return_to_windows)
         self.desktop.start_menu.exit_clicked.connect(self.return_to_windows)
@@ -52,10 +54,11 @@ class QuickShell(QWidget):
         self.boot = BootScreen(self)
         self.boot.finished.connect(self._end_boot)
 
-        # F12 works everywhere inside Quick OS, even while typing in an app.
-        exit_key = QShortcut(QKeySequence(Qt.Key.Key_F12), self)
-        exit_key.setContext(Qt.ShortcutContext.ApplicationShortcut)
-        exit_key.activated.connect(lambda: self.return_to_windows(instant=True))
+        # Ctrl+Shift+Q (primary, laptop-safe), Ctrl+Alt+X, and F12 all exit Quick OS.
+        for seq in ("Ctrl+Shift+Q", "Ctrl+Alt+X", "F12"):
+            exit_key = QShortcut(QKeySequence(seq), self)
+            exit_key.setContext(Qt.ShortcutContext.ApplicationShortcut)
+            exit_key.activated.connect(lambda: self.return_to_windows(instant=True))
 
         QApplication.instance().installEventFilter(self)
 

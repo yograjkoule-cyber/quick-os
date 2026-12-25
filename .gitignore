@@ -10,8 +10,9 @@ dist/
 venv/
 env/
 
-# Personal notes, saved OS session, and test screenshots
+# Personal notes, saved OS session, portable external .exe apps, and test screenshots
 QuickOS_Data/
+QuickOS_Apps/
 tests/screenshots/
 assets/QuickOS.png
 

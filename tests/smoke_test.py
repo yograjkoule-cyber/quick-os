@@ -169,6 +169,41 @@ def run_gui():
     QTest.mouseClick(fm.prompt.ok, Qt.MouseButton.LeftButton)
     check(not (DATA / "Documents" / "Projects").exists(), "file manager deletes")
 
+    # Agent Talk, Portable Agent, Brave, Terminal, NetSec & Settings
+    at_win = shell.open_app("agent_talk")
+    pa_win = shell.open_app("portable_agent")
+    br_win = shell.open_app("brave")
+    check(at_win is not None and at_win.content.TITLE == "Agent Talk", "Agent Talk app opens")
+    check(pa_win is not None and pa_win.content.TITLE == "Portable Agent",
+          "Portable Agent app opens")
+    check(br_win is not None and br_win.content.TITLE == "Brave Browser", "Brave app opens")
+    shell.wm.close(br_win)
+    shell.wm.close(pa_win)
+    shell.wm.close(at_win)
+
+    term_win = shell.open_app("terminal")
+    term = term_win.content
+    term.run_command("echo QuickOS-OK")
+    term.run_command("b64enc Quick")
+    check("QuickOS-OK" in term.output.toPlainText() and "UXVpY2s=" in term.output.toPlainText(),
+          "Terminal built-in echo & b64enc work")
+    shell.wm.close(term_win)
+
+    ns_win = shell.open_app("netsec")
+    ns = ns_win.content
+    ns.crypto_in.setText("QuickOS")
+    ns._do_hash()
+    check("SHA-256:" in ns.crypto_out.toPlainText(), "NetSec Toolkit SHA-256 hashing works")
+    ns._gen_password()
+    check(len(ns.crypto_in.text()) == 18 and "Very Strong" in ns.pw_label.text() or "Strong" in ns.pw_label.text(),
+          "NetSec Toolkit password generator & strength meter work")
+    shell.wm.close(ns_win)
+
+    set_win = shell.open_app("settings")
+    set_win.content.apply_theme("Cyber Matrix")
+    check(shell.desktop._theme_name == "Cyber Matrix", "Settings switches wallpaper theme")
+    shell.wm.close(set_win)
+
     # session is remembered
     shell.save_state()
     shell.close()
@@ -188,6 +223,12 @@ def run_gui():
     check(np_restored.editor.toPlainText() == "Hello from Quick OS! More.",
           "notepad text comes back after reopening")
     shell2.grab().save(str(SHOTS / "5_restored.png"))
+
+    # Ctrl+Shift+Q exits Quick OS cleanly
+    QTest.keyClick(shell2, Qt.Key.Key_Q,
+                   Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
+    app.processEvents()
+    check(shell2._exiting, "Ctrl+Shift+Q triggers Quick OS exit")
     shell2.close()
 
 

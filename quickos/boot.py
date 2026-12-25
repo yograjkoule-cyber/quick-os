@@ -90,4 +90,4 @@ class BootScreen(QWidget):
         p.drawText(QRectF(0, cy + 128, w, 24), Qt.AlignmentFlag.AlignCenter,
                    "Starting Quick OS...")
         p.drawText(QRectF(0, h - 48, w, 24), Qt.AlignmentFlag.AlignCenter,
-                   "Press F12 at any time to return to Windows")
+                   "Press Ctrl + Shift + Q at any time to return to Windows")

@@ -62,10 +62,40 @@ class DesktopIcon(QWidget):
         p.drawText(text_rect, flags, self._label)
 
 
+WALLPAPERS = {
+    "Midnight Nebula": (
+        "#0F172A", "#1E1B4B",
+        ((0.18, 0.30, 0.55, (59, 130, 246, 150)),
+         (0.82, 0.22, 0.50, (168, 85, 247, 140)),
+         (0.62, 0.95, 0.55, (20, 184, 166, 110)),
+         (0.05, 0.95, 0.35, (236, 72, 153, 80))),
+    ),
+    "Cyber Matrix": (
+        "#040D08", "#071E14",
+        ((0.20, 0.25, 0.55, (16, 185, 129, 130)),
+         (0.80, 0.75, 0.55, (6, 182, 212, 110)),
+         (0.55, 0.15, 0.40, (34, 197, 94, 90))),
+    ),
+    "Ocean Aurora": (
+        "#081629", "#0F2942",
+        ((0.15, 0.20, 0.55, (14, 165, 233, 145)),
+         (0.85, 0.35, 0.50, (45, 212, 191, 130)),
+         (0.45, 0.90, 0.50, (99, 102, 241, 110))),
+    ),
+    "Sunset Ember": (
+        "#1C0F1E", "#2D1224",
+        ((0.20, 0.30, 0.55, (249, 115, 22, 140)),
+         (0.80, 0.25, 0.50, (236, 72, 153, 135)),
+         (0.55, 0.90, 0.50, (168, 85, 247, 110))),
+    ),
+}
+
+
 class Desktop(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._wallpaper = QPixmap()
+        self._theme_name = "Midnight Nebula"
         self.icons = []
         self.taskbar = Taskbar(self)
         self.start_menu = StartMenu(self)
@@ -113,20 +143,25 @@ class Desktop(QWidget):
         """The part of the screen above the taskbar, where windows live."""
         return QRect(0, 0, self.width(), self.height() - theme.TASKBAR_HEIGHT)
 
+    def set_wallpaper_theme(self, name: str):
+        if name in WALLPAPERS:
+            self._theme_name = name
+            self._render_wallpaper()
+            self.update()
+
     # ---- painting & layout -------------------------------------------------
     def _render_wallpaper(self):
         w, h = max(1, self.width()), max(1, self.height())
         pm = QPixmap(w, h)
         p = QPainter(pm)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        c1, c2, blobs = WALLPAPERS.get(self._theme_name, WALLPAPERS["Midnight Nebula"])
         base = QLinearGradient(0, 0, w, h)
-        base.setColorAt(0, QColor("#0F172A"))
-        base.setColorAt(1, QColor("#1E1B4B"))
+        base.setColorAt(0, QColor(c1))
+        base.setColorAt(1, QColor(c2))
         p.fillRect(0, 0, w, h, base)
-        for (fx, fy, fr, color) in ((0.18, 0.30, 0.55, QColor(59, 130, 246, 150)),
-                                    (0.82, 0.22, 0.50, QColor(168, 85, 247, 140)),
-                                    (0.62, 0.95, 0.55, QColor(20, 184, 166, 110)),
-                                    (0.05, 0.95, 0.35, QColor(236, 72, 153, 80))):
+        for (fx, fy, fr, rgba) in blobs:
+            color = QColor(*rgba)
             g = QRadialGradient(QPointF(w * fx, h * fy), max(w, h) * fr)
             g.setColorAt(0, color)
             transparent = QColor(color)
