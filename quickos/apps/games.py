@@ -987,15 +987,21 @@ class FlappyNeonGame(QWidget):
             p.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, "Click or press Space to launch Flappy Neon!")
 
 
-# ---- Free & Legal Open-Source PC Games Directory ---------------------------
+# ---- Free & Legal Open-Source & Free-to-Play PC Games Directory ------------
 class FreeGamesTab(QWidget):
     CATALOG = [
+        ("Warframe", "100% Free-to-Play AAA sci-fi action & co-op shooter (Official PC Launcher / Steam).", "https://www.warframe.com/download"),
         ("Luanti (Minetest)", "100% Free & Open-Source 3D block-building sandbox game (like Minecraft).", "https://www.luanti.org/downloads/"),
         ("SuperTuxKart", "Free open-source 3D kart racing game with tracks & multiplayer.", "https://supertuxkart.net/Download"),
         ("0 A.D.", "Free open-source 3D ancient warfare real-time strategy game.", "https://play0ad.com/download/"),
         ("OpenTTD", "Free open-source transport & city tycoon simulation game.", "https://www.openttd.org/downloads/openttd-releases/latest"),
         ("itch.io Free Games", "Thousands of free indie PC games you can legally download or play.", "https://itch.io/games/free"),
     ]
+    WARFRAME_PATHS = (
+        r"%LOCALAPPDATA%\Warframe\Downloaded\Public\Tools\Launcher.exe",
+        r"C:\Program Files (x86)\Steam\steamapps\common\Warframe\Tools\Launcher.exe",
+        r"C:\Program Files\Epic Games\Warframe\Tools\Launcher.exe",
+    )
 
     def __init__(self, shell, parent=None):
         super().__init__(parent)
@@ -1003,24 +1009,46 @@ class FreeGamesTab(QWidget):
         col = QVBoxLayout(self)
         col.setContentsMargins(16, 14, 16, 14)
         col.setSpacing(10)
-        hdr = QLabel("100% Free & Legal Open-Source PC Games", self)
+        hdr = QLabel("100% Free & Legal PC Games", self)
         hdr.setStyleSheet("font-size: 18px; font-weight: 700; color: #F0F3FA;")
         col.addWidget(hdr)
-        sub = QLabel("Click any game below to open its official free download page inside Brave Browser:", self)
+        sub = QLabel("Launch installed games directly, or open the official free download page inside Brave:", self)
         sub.setStyleSheet("color: #AAB2C4; font-size: 13px;")
         col.addWidget(sub)
         for name, desc, url in self.CATALOG:
             row = QHBoxLayout()
             lbl = QLabel(f"<b>{name}</b><br><span style='color:#AAB2C4; font-size:12px'>{desc}</span>", self)
             lbl.setWordWrap(True)
-            btn = QPushButton("Open Official Page", self)
+            row.addWidget(lbl, 1)
+            if name == "Warframe":
+                play_btn = QPushButton("Play Warframe", self)
+                play_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+                play_btn.setStyleSheet("QPushButton { background: #10B981; border-color: #34D399; font-weight: 600; }")
+                play_btn.clicked.connect(self._launch_warframe)
+                row.addWidget(play_btn)
+            btn = QPushButton("Official Free Download", self)
             btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             btn.setStyleSheet("QPushButton { background: #3B6FE0; border-color: #4C8DFF; }")
             btn.clicked.connect(lambda _=False, u=url: self._open(u))
-            row.addWidget(lbl, 1)
             row.addWidget(btn)
             col.addLayout(row)
+        self.info_lbl = QLabel("", self)
+        self.info_lbl.setStyleSheet("color: #FBBF24; font-size: 12px;")
+        col.addWidget(self.info_lbl)
         col.addStretch(1)
+
+    def _launch_warframe(self):
+        import os
+        import subprocess
+        from pathlib import Path
+        for raw in self.WARFRAME_PATHS:
+            p = Path(os.path.expandvars(raw))
+            if p.is_file():
+                subprocess.Popen([str(p)], cwd=str(p.parent))
+                self.info_lbl.setText(f"Launched Warframe: {p}")
+                return
+        self.info_lbl.setText("Warframe is not installed on this PC yet — opening official free download page...")
+        self._open("https://www.warframe.com/download")
 
     def _open(self, url: str):
         win = self.shell.open_app("brave")
